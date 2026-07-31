@@ -42,6 +42,7 @@ function App() {
   const [favorites, setFavorites] = useState(
   JSON.parse(localStorage.getItem("favorites")) || []
 );
+const [showFavorites, setShowFavorites] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
   const detectLocation = () => {
   if (!navigator.geolocation) {
@@ -311,7 +312,7 @@ detail: t("alertsItems.normal.detail"),
 
   return (
     <div className={darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(132,204,22,0.16),_transparent_30%),linear-gradient(135deg,_#f8fff4_0%,_#eef7e8_50%,_#fefce8_100%)] text-slate-800"}>
-      <header className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <header className="relative z-50 mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-emerald-700">{t("siteTitle")}</p>
           <h1 className={darkMode ? "text-2xl font-bold text-white sm:text-3xl" : "text-2xl font-bold text-slate-900 sm:text-3xl"}>{t("title")}</h1>
@@ -327,23 +328,48 @@ detail: t("alertsItems.normal.detail"),
           >
             {darkMode ? t("theme.dark") : t("theme.light")}
           </button>
+          <div className="relative z-50">
+  <button
+    type="button"
+    onClick={() => setShowFavorites(!showFavorites)}
+    className={
+      darkMode
+        ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm"
+        : "rounded-full bg-white px-4 py-2 shadow-sm"
+    }
+  >
+    ⭐ Favorites
+  </button>
+
+  {showFavorites && (
+    <div
+      className={
+        darkMode
+          ? "absolute right-0 z-50 mt-2 w-48 rounded-xl border border-slate-700 bg-slate-800 p-3 shadow-xl"
+          : "absolute right-0 z-50 mt-2 w-48 rounded-xl border border-gray-200 bg-white p-3 shadow-xl"
+      }
+    >
+      {favorites.length === 0 ? (
+        <p className="text-sm">No favorites</p>
+      ) : (
+        favorites.map((place) => (
           <button
-  type="button"
-  onClick={() => {
-    alert(
-      favorites.length
-        ? `⭐ Favorites: ${favorites.join(", ")}`
-        : "No favorite locations added"
-    );
-  }}
-  className={
-    darkMode
-      ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm"
-      : "rounded-full bg-white px-4 py-2 shadow-sm"
-  }
->
-  ⭐ Favorites
-</button>
+            key={place}
+            type="button"
+            onClick={() => {
+              setCity(place);
+              setQuery(place);
+              setShowFavorites(false);
+            }}
+            className="block w-full rounded-lg px-3 py-2 text-left hover:bg-emerald-100"
+          >
+            📍 {place}
+          </button>
+        ))
+      )}
+    </div>
+  )}
+</div>
           <select
             aria-label={t("language.label")}
             onChange={(e) => changeLanguage(e.target.value)}
