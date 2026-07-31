@@ -117,28 +117,40 @@ export default {
     title: "Crop Recommendations"
   },
   cropTips: {
-    maize: {
-      crop: "Maize",
-      advice: "Plant in the morning and keep soil mulch to hold moisture."
-    },
-    tomatoes: {
-      crop: "Tomatoes",
-      advice: "Use drip watering today to reduce water stress during the heat."
-    },
-    rice: {
-      crop: "Rice",
-      advice: "Delay fertilizer spraying until after the rain band passes."
-    }
+  rice: {
+    crop: "Rice",
+    advice: "High humidity makes rice cultivation favorable."
   },
+  sugarcane: {
+    crop: "Sugarcane",
+    advice: "Good moisture conditions for sugarcane."
+  },
+  millets: {
+    crop: "Millets",
+    advice: "Suitable for lower humidity conditions."
+  },
+  groundnut: {
+    crop: "Groundnut",
+    advice: "Requires less water and suits dry weather."
+  }
+},
   ecoSection: {
     label: "Eco tips",
     title: "Eco-Friendly Farming Tips"
   },
-  ecoTips: [
-    "Use compost instead of chemical fertilizer to improve soil health.",
-    "Collect rainwater for evening irrigation and reduce waste.",
-    "Rotate crops to naturally limit pests and preserve field balance."
-  ],
+  ecoTips: {
+  rain1: "Store rainwater for future use.",
+  rain2: "Check field drainage systems.",
+  rain3: "Reduce irrigation today.",
+
+  heat1: "Increase irrigation frequency.",
+  heat2: "Water crops early morning.",
+  heat3: "Use mulching to reduce evaporation.",
+
+  normal1: "Use drip irrigation.",
+  normal2: "Apply mulch to retain moisture.",
+  normal3: "Monitor soil moisture regularly."
+},
   language: {
     label: "Select language"
   }

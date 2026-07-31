@@ -69,3 +69,34 @@ export async function getForecast(city) {
     }))
 };
 }
+export async function getWeatherByCoords(lat, lon) {
+  const response = await fetch(
+    `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+  );
+
+  const data = await response.json();
+  return data;
+}
+
+export async function getForecastByCoords(lat, lon) {
+  const response = await fetch(
+    `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+  );
+
+  const data = await response.json();
+
+  return {
+    daily: data.list
+      .filter((item, index) => index % 8 === 0)
+      .slice(0, 4)
+      .map((item) => ({
+        dt: item.dt,
+        temp: {
+          day: item.main.temp,
+        },
+        pop: item.pop || 0,
+        humidity: item.main.humidity,
+        weather: item.weather,
+      })),
+  };
+}
