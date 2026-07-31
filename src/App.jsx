@@ -39,6 +39,10 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [favorites, setFavorites] = useState(
+  JSON.parse(localStorage.getItem("favorites")) || []
+);
+  const [lastUpdated, setLastUpdated] = useState("");
   const detectLocation = () => {
   if (!navigator.geolocation) {
     alert("Geolocation is not supported by your browser.");
@@ -52,6 +56,7 @@ function App() {
       try {
         const weatherData = await getWeatherByCoords(latitude, longitude);
         setWeather(weatherData);
+        setLastUpdated(new Date().toLocaleTimeString());
 
         const forecastData = await getForecastByCoords(latitude, longitude);
         setForecast(forecastData);
@@ -83,6 +88,7 @@ function App() {
         if (cancelled) return;
 
         setWeather(weatherData);
+        setLastUpdated(new Date().toLocaleTimeString());
 
        const forecastData = await getForecast(city);
 
@@ -118,6 +124,16 @@ function App() {
   const toggleDarkMode = () => {
     setDarkMode((value) => !value);
   };
+  const addFavorite = () => {
+  if (!favorites.includes(city)) {
+    const updatedFavorites = [...favorites, city];
+    setFavorites(updatedFavorites);
+    localStorage.setItem(
+      "favorites",
+      JSON.stringify(updatedFavorites)
+    );
+  }
+};
   const useCurrentLocation = () => {
   if (!navigator.geolocation) {
     alert("Geolocation is not supported.");
@@ -311,6 +327,23 @@ detail: t("alertsItems.normal.detail"),
           >
             {darkMode ? t("theme.dark") : t("theme.light")}
           </button>
+          <button
+  type="button"
+  onClick={() => {
+    alert(
+      favorites.length
+        ? `⭐ Favorites: ${favorites.join(", ")}`
+        : "No favorite locations added"
+    );
+  }}
+  className={
+    darkMode
+      ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm"
+      : "rounded-full bg-white px-4 py-2 shadow-sm"
+  }
+>
+  ⭐ Favorites
+</button>
           <select
             aria-label={t("language.label")}
             onChange={(e) => changeLanguage(e.target.value)}
@@ -375,6 +408,13 @@ detail: t("alertsItems.normal.detail"),
 >
   🎤 Voice
 </button>
+<button
+  type="button"
+  onClick={addFavorite}
+  className="rounded-full bg-yellow-500 px-4 py-2 text-sm font-semibold text-white"
+>
+  ⭐ Add Favorite
+</button>
 </div>
               </div>
             </div>
@@ -382,6 +422,11 @@ detail: t("alertsItems.normal.detail"),
               <p className="text-sm uppercase tracking-[0.3em] text-emerald-100">{t("weather.statusLabel")}</p>
               <p className="mt-3 text-5xl font-semibold">{loading ? t("weather.fetching") : weatherTemperature}</p>
               <p className="mt-2 text-lg">{weatherDescription}</p>
+              {lastUpdated && (
+  <p className="mt-2 text-sm text-emerald-100">
+    ⏰ Last updated: {lastUpdated}
+  </p>
+)}
             </div>
           </div>
         </section>
@@ -472,8 +517,42 @@ detail: t("alertsItems.normal.detail"),
           </ul>
         </section>
       </main>
+
+      <footer
+  className={
+    darkMode
+      ? "mt-10 border-t border-slate-700 bg-slate-900/80 py-8 text-center text-sm text-slate-300"
+      : "mt-10 border-t border-emerald-100 bg-emerald-50/70 py-8 text-center text-sm text-slate-600"
+  }
+>
+  <div className="mx-auto max-w-3xl px-4">
+    <h3
+      className={
+        darkMode
+          ? "text-xl font-bold text-emerald-300"
+          : "text-xl font-bold text-emerald-700"
+      }
+    >
+      🌾 Farmer Weather Alert
+    </h3>
+
+    <p className="mt-2 font-medium">
+      Designed & Developed by Harshitha G
+    </p>
+
+    <p className="mt-1">
+      B.E. Computer Science Engineering Student
+    </p>
+
+    <p className="mt-3 text-xs opacity-80">
+      © 2026 All Rights Reserved | Smart Farming Solution
+    </p>
+  </div>
+</footer>
+
     </div>
   );
 }
 
 export default App;
+    
