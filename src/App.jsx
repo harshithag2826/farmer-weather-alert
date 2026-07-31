@@ -1,6 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { getForecast, getWeather } from "./services/weather";
+import {
+  getForecast,
+  getWeather,
+  getWeatherByCoords,
+  getForecastByCoords,
+} from "./services/weather";
 
 const getWeatherDescriptionKey = (description = "") => {
   const normalized = description.toLowerCase();
@@ -34,7 +39,39 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
+  const detectLocation = () => {
+  if (!navigator.geolocation) {
+    alert("Geolocation is not supported by your browser.");
+    return;
+  }
 
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const { latitude, longitude } = position.coords;
+
+      try {
+        const weatherData = await getWeatherByCoords(latitude, longitude);
+        setWeather(weatherData);
+
+        const forecastData = await getForecastByCoords(latitude, longitude);
+        setForecast(forecastData);
+
+        setCity(weatherData.name);
+        setQuery(weatherData.name);
+
+        localStorage.setItem(
+          "farmerLocation",
+          JSON.stringify({ latitude, longitude })
+        );
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    () => {
+      alert("Unable to get your location.");
+    }
+  );
+};
   useEffect(() => {
     let cancelled = false;
 
@@ -81,7 +118,57 @@ function App() {
   const toggleDarkMode = () => {
     setDarkMode((value) => !value);
   };
+  const useCurrentLocation = () => {
+  if (!navigator.geolocation) {
+    alert("Geolocation is not supported.");
+    return;
+  }
 
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const { latitude, longitude } = position.coords;
+
+      const weatherData = await getWeatherByCoords(latitude, longitude);
+      const forecastData = await getForecastByCoords(latitude, longitude);
+
+      setWeather(weatherData);
+      setForecast(forecastData);
+      setCity(weatherData.name);
+      setQuery(weatherData.name);
+    },
+    () => {
+      alert("Unable to get your location.");
+    }
+  );
+};
+const startVoiceSearch = () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice Search is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const spokenCity = event.results[0][0].transcript;
+
+    setQuery(spokenCity);
+    setCity(spokenCity);
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
+  };
+};
   const weatherDescription = weather
     ? `${t(getWeatherDescriptionKey(weather?.weather?.[0]?.description || ""))}, ${t("weather.humidityLabel", {
         value: weather?.main?.humidity ?? 0
@@ -110,24 +197,39 @@ function App() {
     };
   });
 
-  const alerts = [
-    {
-      title: t("alertsItems.heavyRain.title"),
-      detail: t("alertsItems.heavyRain.detail"),
-      tone: darkMode ? "bg-amber-500/15 text-amber-200" : "bg-amber-100 text-amber-800"
-    },
-    {
-      title: t("alertsItems.storm.title"),
-      detail: t("alertsItems.storm.detail"),
-      tone: darkMode ? "bg-rose-500/15 text-rose-200" : "bg-rose-100 text-rose-800"
-    },
-    {
-      title: t("alertsItems.heatwave.title"),
-      detail: t("alertsItems.heatwave.detail"),
-      tone: darkMode ? "bg-orange-500/15 text-orange-200" : "bg-orange-100 text-orange-800"
-    }
-  ];
+  const alerts = [];
 
+if (rainChance > 50) {
+  alerts.push({
+  title: `⚠️ ${t("alertsItems.heavyRain.title")}`,
+  detail: t("alertsItems.heavyRain.detail"),
+});
+}
+
+if ((weather?.main?.temp ?? 0) > 30) {
+  alerts.push({
+    title: `☀️ ${t("alertsItems.heat.title")}`,
+detail: t("alertsItems.heat.detail"),
+    tone: darkMode ? "bg-orange-500/15 text-orange-200" : "bg-orange-100 text-orange-800"
+  });
+}
+
+if ((weather?.wind?.speed ?? 0) > 5) {
+  alerts.push({
+    title: `💨 ${t("alertsItems.wind.title")}`,
+detail: t("alertsItems.wind.detail"),
+    tone: darkMode ? "bg-rose-500/15 text-rose-200" : "bg-rose-100 text-rose-800"
+  });
+}
+if (alerts.length === 0) {
+  alerts.push({
+    title: `✅ ${t("alertsItems.normal.title")}`,
+detail: t("alertsItems.normal.detail"),
+    tone: darkMode
+      ? "bg-emerald-500/15 text-emerald-200"
+      : "bg-emerald-100 text-emerald-800"
+  });
+}
   const insights = [
     {
       title: t("insights.rain.title"),
@@ -149,22 +251,47 @@ function App() {
     }
   ];
 
-  const cropTips = [
-    {
-      crop: t("cropTips.maize.crop"),
-      advice: t("cropTips.maize.advice")
-    },
-    {
-      crop: t("cropTips.tomatoes.crop"),
-      advice: t("cropTips.tomatoes.advice")
-    },
-    {
-      crop: t("cropTips.rice.crop"),
-      advice: t("cropTips.rice.advice")
-    }
-  ];
+  const cropTips =
+  weather?.main?.humidity > 70
+    ? [
+        {
+          crop: t("cropTips.rice.crop"),
+          advice: t("cropTips.rice.advice")
+        },
+        {
+          crop: t("cropTips.sugarcane.crop"),
+          advice: t("cropTips.sugarcane.advice")
+        }
+      ]
+    : [
+        {
+          crop: t("cropTips.millets.crop"),
+          advice: t("cropTips.millets.advice")
+        },
+        {
+          crop: t("cropTips.groundnut.crop"),
+          advice: t("cropTips.groundnut.advice")
+        }
+      ];
 
-  const ecoTips = [t("ecoTips.0"), t("ecoTips.1"), t("ecoTips.2")];
+  const ecoTips =
+  rainChance > 60
+    ? [
+        t("ecoTips.rain1"),
+        t("ecoTips.rain2"),
+        t("ecoTips.rain3")
+      ]
+    : weather?.main?.temp > 35
+    ? [
+        t("ecoTips.heat1"),
+        t("ecoTips.heat2"),
+        t("ecoTips.heat3")
+      ]
+    : [
+        t("ecoTips.normal1"),
+        t("ecoTips.normal2"),
+        t("ecoTips.normal3")
+      ];
 
   return (
     <div className={darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(132,204,22,0.16),_transparent_30%),linear-gradient(135deg,_#f8fff4_0%,_#eef7e8_50%,_#fefce8_100%)] text-slate-800"}>
@@ -214,21 +341,41 @@ function App() {
                   <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300" : "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700"}>{t("summary.label")}</p>
                   <p className={darkMode ? "mt-1 text-sm text-slate-300" : "mt-1 text-sm text-slate-700"}>{t("summary.text", { city: locationName, value: rainChance })}</p>
                 </div>
-                <div className="flex gap-2">
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t("search.placeholder")}
-                    className={darkMode ? "rounded-full border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white outline-none" : "rounded-full border border-emerald-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none"}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setCity(query.trim() || "Bangalore")}
-                    className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    {t("search.button")}
-                  </button>
-                </div>
+                <div className="flex gap-2 flex-wrap">
+  <input
+    value={query}
+    onChange={(event) => setQuery(event.target.value)}
+    placeholder={t("search.placeholder")}
+    className={
+      darkMode
+        ? "rounded-full border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white outline-none"
+        : "rounded-full border border-emerald-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none"
+    }
+  />
+
+  <button
+    type="button"
+    onClick={() => setCity(query.trim() || "Bangalore")}
+    className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
+  >
+    {t("search.button")}
+  </button>
+
+  <button
+    type="button"
+    onClick={useCurrentLocation}
+    className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+  >
+    📍 Use My Location
+  </button>
+  <button
+  type="button"
+  onClick={startVoiceSearch}
+  className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white"
+>
+  🎤 Voice
+</button>
+</div>
               </div>
             </div>
             <div className="rounded-3xl bg-emerald-600 p-6 text-white shadow-lg">
