@@ -64,8 +64,9 @@ export default {
     lastUpdated: "Last updated:"
   },
   summary: {
-    label: "Farm snapshot",
-    text: "Showing conditions for {{city}} with a {{value}}% rain chance today."
+  label: "Farm Advisory",
+  text: "Showing conditions for {{city}} with a {{value}}% rain chance today."
+
   },
   insights: {
     rain: {
@@ -125,6 +126,10 @@ export default {
       detail: "Humidity will rise by midday. Increase shade coverage for seedlings and livestock."
     }
   },
+  guidanceSection: {
+    label: "Weather Guidance",
+    title: "Farm Advisory"
+  },
   recommendationsSection: {
     label: "Crop guidance",
     title: "Crop Recommendations"
@@ -168,8 +173,9 @@ export default {
     label: "Select language"
   },
   footer: {
-    developer: "Designed & Developed by Harshitha G",
-    student: "B.E. Computer Science Engineering Student",
-    rights: "© 2026 All Rights Reserved | Smart Farming Solution"
+    title: "Farm Weather Alert",
+    designedBy: "Designed & Developed by Harshitha G",
+    role: "B.E. Computer Science Engineering Student",
+    copyright: "© 2026 All Rights Reserved | Smart Farming Solution"
   }
 };

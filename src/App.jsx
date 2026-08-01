@@ -497,8 +497,8 @@ detail: t("alertsItems.normal.detail"),
           </div>
 
           <div className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
-            <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.3em] text-slate-400" : "text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"}>{t("recommendationsSection.label")}</p>
-            <h3 className={darkMode ? "mt-1 text-2xl font-semibold text-white" : "mt-1 text-2xl font-semibold text-slate-900"}>{t("recommendations")}</h3>
+            <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.3em] text-slate-400" : "text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"}>{t("guidanceSection.label")}</p>
+            <h3 className={darkMode ? "mt-1 text-2xl font-semibold text-white" : "mt-1 text-2xl font-semibold text-slate-900"}>{t("guidanceSection.title")}</h3>
             <div className="mt-4 grid gap-3">
               {insights.map((insight) => (
                 <div key={insight.title} className={`rounded-2xl p-4 ${insight.tone}`}>
@@ -575,19 +575,19 @@ detail: t("alertsItems.normal.detail"),
           : "text-xl font-bold text-emerald-700"
       }
     >
-      🌾 {t("siteTitle")}
+      🌾 {t("footer.title")}
     </h3>
 
     <p className="mt-2 font-medium">
-      {t("footer.developer")}
+      {t("footer.designedBy")}
     </p>
 
     <p className="mt-1">
-      {t("footer.student")}
+      {t("footer.role")}
     </p>
 
     <p className="mt-3 text-xs opacity-80">
-      {t("footer.rights")}
+      {t("footer.copyright")}
     </p>
   </div>
 </footer>
