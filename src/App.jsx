@@ -7,6 +7,11 @@ import {
   getForecastByCoords,
 } from "./services/weather";
 
+import {
+  getLocalizedCityName,
+  getCanonicalCityName,
+} from "./utils/cityTranslations";
+
 const getWeatherDescriptionKey = (description = "") => {
   const normalized = description.toLowerCase();
 
@@ -46,7 +51,7 @@ const [showFavorites, setShowFavorites] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
   const detectLocation = () => {
   if (!navigator.geolocation) {
-    alert("Geolocation is not supported by your browser.");
+    alert(t("favorites.geolocationNotSupportedBrowser"));
     return;
   }
 
@@ -62,8 +67,9 @@ const [showFavorites, setShowFavorites] = useState(false);
         const forecastData = await getForecastByCoords(latitude, longitude);
         setForecast(forecastData);
 
-        setCity(weatherData.name);
-        setQuery(weatherData.name);
+        const canonicalCity = getCanonicalCityName(weatherData.name || city) || "Bangalore";
+        setCity(canonicalCity);
+        setQuery(canonicalCity);
 
         localStorage.setItem(
           "farmerLocation",
@@ -74,7 +80,7 @@ const [showFavorites, setShowFavorites] = useState(false);
       }
     },
     () => {
-      alert("Unable to get your location.");
+      alert(t("favorites.unableToGetLocation"));
     }
   );
 };
@@ -126,8 +132,9 @@ const [showFavorites, setShowFavorites] = useState(false);
     setDarkMode((value) => !value);
   };
   const addFavorite = () => {
-  if (!favorites.includes(city)) {
-    const updatedFavorites = [...favorites, city];
+  const canonicalCity = getCanonicalCityName(city) || city;
+  if (!favorites.includes(canonicalCity)) {
+    const updatedFavorites = [...favorites, canonicalCity];
     setFavorites(updatedFavorites);
     localStorage.setItem(
       "favorites",
@@ -137,7 +144,7 @@ const [showFavorites, setShowFavorites] = useState(false);
 };
   const useCurrentLocation = () => {
   if (!navigator.geolocation) {
-    alert("Geolocation is not supported.");
+    alert(t("favorites.geolocationNotSupported"));
     return;
   }
 
@@ -150,11 +157,12 @@ const [showFavorites, setShowFavorites] = useState(false);
 
       setWeather(weatherData);
       setForecast(forecastData);
-      setCity(weatherData.name);
-      setQuery(weatherData.name);
+      const canonicalCity = getCanonicalCityName(weatherData.name || city) || "Bangalore";
+      setCity(canonicalCity);
+      setQuery(canonicalCity);
     },
     () => {
-      alert("Unable to get your location.");
+      alert(t("favorites.unableToGetLocation"));
     }
   );
 };
@@ -163,7 +171,7 @@ const startVoiceSearch = () => {
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("Voice Search is not supported in this browser.");
+    alert(t("favorites.voiceNotSupported"));
     return;
   }
 
@@ -194,6 +202,8 @@ const startVoiceSearch = () => {
 
   const weatherTemperature = weather ? `${Math.round(weather.main.temp)}°C` : t("weather.loading");
   const locationName = weather?.name || city;
+  
+  const displayLocationName = getLocalizedCityName(getCanonicalCityName(locationName || city), i18n.language);
   const todayForecast = forecast?.daily?.[0];
   const rainChance = Math.round((todayForecast?.pop ?? 0.25) * 100);
   const windSpeed = weather?.wind?.speed ? `${Math.round(weather.wind.speed)} km/h` : "—";
@@ -310,6 +320,13 @@ detail: t("alertsItems.normal.detail"),
         t("ecoTips.normal3")
       ];
 
+  const selectCity = (value = "Bangalore") => {
+    const canonicalCity = getCanonicalCityName(value) || "Bangalore";
+    setCity(canonicalCity);
+    setQuery(canonicalCity);
+    setShowFavorites(false);
+  };
+
   return (
     <div className={darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(132,204,22,0.16),_transparent_30%),linear-gradient(135deg,_#f8fff4_0%,_#eef7e8_50%,_#fefce8_100%)] text-slate-800"}>
       <header className="relative z-50 mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -338,7 +355,7 @@ detail: t("alertsItems.normal.detail"),
         : "rounded-full bg-white px-4 py-2 shadow-sm"
     }
   >
-    ⭐ Favorites
+    ⭐ {t("favorites.title")}
   </button>
 
   {showFavorites && (
@@ -350,20 +367,19 @@ detail: t("alertsItems.normal.detail"),
       }
     >
       {favorites.length === 0 ? (
-        <p className="text-sm">No favorites</p>
+        <div>
+          <p className="text-sm">{t("favorites.empty")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("favorites.emptyDetail")}</p>
+        </div>
       ) : (
         favorites.map((place) => (
           <button
             key={place}
             type="button"
-            onClick={() => {
-              setCity(place);
-              setQuery(place);
-              setShowFavorites(false);
-            }}
+            onClick={() => selectCity(place)}
             className="block w-full rounded-lg px-3 py-2 text-left hover:bg-emerald-100"
           >
-            📍 {place}
+            📍 {getLocalizedCityName(place, i18n.language)}
           </button>
         ))
       )}
@@ -398,11 +414,11 @@ detail: t("alertsItems.normal.detail"),
               <div className={darkMode ? "mt-5 flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800/70 p-4 sm:flex-row sm:items-center sm:justify-between" : "mt-5 flex flex-col gap-3 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"}>
                 <div>
                   <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300" : "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700"}>{t("summary.label")}</p>
-                  <p className={darkMode ? "mt-1 text-sm text-slate-300" : "mt-1 text-sm text-slate-700"}>{t("summary.text", { city: locationName, value: rainChance })}</p>
+                  <p className={darkMode ? "mt-1 text-sm text-slate-300" : "mt-1 text-sm text-slate-700"}>{t("summary.text", { city: displayLocationName, value: rainChance })}</p>
                 </div>
                 <div className="flex gap-2 flex-wrap">
   <input
-    value={query}
+    value={getLocalizedCityName(query, i18n.language)}
     onChange={(event) => setQuery(event.target.value)}
     placeholder={t("search.placeholder")}
     className={
@@ -414,7 +430,7 @@ detail: t("alertsItems.normal.detail"),
 
   <button
     type="button"
-    onClick={() => setCity(query.trim() || "Bangalore")}
+    onClick={() => selectCity(query.trim() || "Bangalore")}
     className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
   >
     {t("search.button")}
@@ -425,21 +441,21 @@ detail: t("alertsItems.normal.detail"),
     onClick={useCurrentLocation}
     className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
   >
-    📍 Use My Location
+    📍 {t("favorites.useLocation")}
   </button>
   <button
   type="button"
   onClick={startVoiceSearch}
   className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white"
 >
-  🎤 Voice
+  🎤 {t("favorites.voice")}
 </button>
 <button
   type="button"
   onClick={addFavorite}
   className="rounded-full bg-yellow-500 px-4 py-2 text-sm font-semibold text-white"
 >
-  ⭐ Add Favorite
+  ⭐ {t("favorites.add")}
 </button>
 </div>
               </div>
@@ -450,7 +466,7 @@ detail: t("alertsItems.normal.detail"),
               <p className="mt-2 text-lg">{weatherDescription}</p>
               {lastUpdated && (
   <p className="mt-2 text-sm text-emerald-100">
-    ⏰ Last updated: {lastUpdated}
+    ⏰ {t("favorites.lastUpdated")} {lastUpdated}
   </p>
 )}
             </div>
@@ -559,19 +575,19 @@ detail: t("alertsItems.normal.detail"),
           : "text-xl font-bold text-emerald-700"
       }
     >
-      🌾 Farmer Weather Alert
+      🌾 {t("siteTitle")}
     </h3>
 
     <p className="mt-2 font-medium">
-      Designed & Developed by Harshitha G
+      {t("footer.developer")}
     </p>
 
     <p className="mt-1">
-      B.E. Computer Science Engineering Student
+      {t("footer.student")}
     </p>
 
     <p className="mt-3 text-xs opacity-80">
-      © 2026 All Rights Reserved | Smart Farming Solution
+      {t("footer.rights")}
     </p>
   </div>
 </footer>

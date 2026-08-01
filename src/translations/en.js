@@ -50,6 +50,19 @@ export default {
     placeholder: "Search a city",
     button: "Check weather"
   },
+  favorites: {
+    title: "Favorites",
+    add: "Add Favorite",
+    empty: "No favorites",
+    emptyDetail: "No favorite locations added",
+    useLocation: "Use My Location",
+    voice: "Voice",
+    voiceNotSupported: "Voice Search is not supported.",
+    geolocationNotSupported: "Geolocation is not supported.",
+    geolocationNotSupportedBrowser: "Geolocation is not supported by your browser.",
+    unableToGetLocation: "Unable to get your location.",
+    lastUpdated: "Last updated:"
+  },
   summary: {
     label: "Farm snapshot",
     text: "Showing conditions for {{city}} with a {{value}}% rain chance today."
@@ -153,5 +166,10 @@ export default {
 },
   language: {
     label: "Select language"
+  },
+  footer: {
+    developer: "Designed & Developed by Harshitha G",
+    student: "B.E. Computer Science Engineering Student",
+    rights: "© 2026 All Rights Reserved | Smart Farming Solution"
   }
 };
