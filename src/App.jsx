@@ -11,6 +11,7 @@ import {
   getLocalizedCityName,
   getCanonicalCityName,
 } from "./utils/cityTranslations";
+import { Analytics } from "@vercel/analytics/react";
 
 const getWeatherDescriptionKey = (description = "") => {
   const normalized = description.toLowerCase();
@@ -592,6 +593,7 @@ detail: t("alertsItems.normal.detail"),
   </div>
 </footer>
 
+      <Analytics />
     </div>
   );
 }
