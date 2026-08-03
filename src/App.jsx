@@ -11,6 +11,7 @@ import {
   getLocalizedCityName,
   getCanonicalCityName,
 } from "./utils/cityTranslations";
+import { Analytics } from "@vercel/analytics/react";
 
 const getWeatherDescriptionKey = (description = "") => {
   const normalized = description.toLowerCase();
@@ -329,6 +330,7 @@ detail: t("alertsItems.normal.detail"),
 
   return (
     <div className={darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(132,204,22,0.16),_transparent_30%),linear-gradient(135deg,_#f8fff4_0%,_#eef7e8_50%,_#fefce8_100%)] text-slate-800"}>
+      <Analytics />
       <header className="relative z-50 mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-emerald-700">{t("siteTitle")}</p>
