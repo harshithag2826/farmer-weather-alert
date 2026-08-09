@@ -56,6 +56,7 @@ function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [isLocationListening, setIsLocationListening] = useState(false);
   const defaultApiBaseUrl = import.meta.env.DEV ? "http://localhost:3002" : "";
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl;
   const aiEndpoint = `${apiBaseUrl.replace(/\/$/, "")}/api/ask-gemini`;
@@ -193,18 +194,29 @@ const startVoiceSearch = () => {
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
-  recognition.start();
+  // Start showing "Listening..."
+  setIsLocationListening(true);
 
   recognition.onresult = (event) => {
     const spokenCity = event.results[0][0].transcript;
 
     setQuery(spokenCity);
     setCity(spokenCity);
+
+    // Stop showing "Listening..."
+    setIsLocationListening(false);
   };
 
   recognition.onerror = (event) => {
-    console.error("Speech recognition error:", event.error);
+    console.error("Location voice error:", event.error);
+    setIsLocationListening(false);
   };
+
+  recognition.onend = () => {
+    setIsLocationListening(false);
+  };
+
+  recognition.start();
 };
   const weatherDescription = weather
     ? `${t(getWeatherDescriptionKey(weather?.weather?.[0]?.description || ""))}, ${t("weather.humidityLabel", {
@@ -606,9 +618,14 @@ const askFarmAI = async () => {
   <button
   type="button"
   onClick={startVoiceSearch}
-  className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white"
+  disabled={isLocationListening}
+  className={
+    isLocationListening
+      ? "rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white animate-pulse"
+      : "rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white"
+  }
 >
-  🎤 {t("favorites.voice")}
+  {isLocationListening ? "🎙️ Listening..." : `🎤 ${t("favorites.voice")}`}
 </button>
 <button
   type="button"

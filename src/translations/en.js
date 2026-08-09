@@ -123,6 +123,16 @@ export default {
     detail: "Expect strong rainfall from 4 PM. Protect stored grains and drain low fields."
   },
 
+  heat: {
+    title: "Heat Alert",
+    detail: "High temperatures are expected. Provide sufficient water and protect crops from heat."
+  },
+
+  normal: {
+    title: "Weather Conditions Normal",
+    detail: "No major weather alerts at this time. Continue normal farming activities."
+  },
+
   storm: {
     title: "Storm Alert",
     detail: "Thunderstorms may arrive overnight. Secure irrigation pumps and loose equipment."
