@@ -46,10 +46,21 @@ function App() {
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
   const [favorites, setFavorites] = useState(
-  JSON.parse(localStorage.getItem("favorites")) || []
-);
-const [showFavorites, setShowFavorites] = useState(false);
+    JSON.parse(localStorage.getItem("favorites")) || []
+  );
+  const [showFavorites, setShowFavorites] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const defaultApiBaseUrl = import.meta.env.DEV ? "http://localhost:3002" : "";
+  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl;
+  const aiEndpoint = `${apiBaseUrl.replace(/\/$/, "")}/api/ask-gemini`;
+
+
   const detectLocation = () => {
   if (!navigator.geolocation) {
     alert(t("favorites.geolocationNotSupportedBrowser"));
@@ -320,7 +331,153 @@ detail: t("alertsItems.normal.detail"),
         t("ecoTips.normal2"),
         t("ecoTips.normal3")
       ];
+      const startAIListening = () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  if (!SpeechRecognition) {
+    setAiError(t("aiAssistant.errors.voiceNotSupported"));
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  const speechLanguages = {
+    en: "en-IN",
+    hi: "hi-IN",
+    kn: "kn-IN",
+    te: "te-IN",
+    ta: "ta-IN",
+    ml: "ml-IN",
+  };
+
+  recognition.lang = speechLanguages[i18n.language] || "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  setIsListening(true);
+  setAiError("");
+
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const spokenText = event.results[0][0].transcript;
+
+    setAiQuestion((current) =>
+      current ? `${current} ${spokenText}` : spokenText
+    );
+
+    setIsListening(false);
+  };
+
+  recognition.onerror = (event) => {
+    console.error("AI voice error:", event.error);
+    setIsListening(false);
+
+    if (event.error === "not-allowed") {
+      setAiError(t("aiAssistant.errors.micPermission"));
+    } else {
+      setAiError(t("aiAssistant.errors.unableToHear"));
+    }
+  };
+
+  recognition.onend = () => {
+    setIsListening(false);
+  };
+};
+const askFarmAI = async () => {
+  const question = aiQuestion.trim();
+  if (!question) return;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+  setAiLoading(true);
+  setAiError("");
+  setChatHistory((current) => [
+    ...current,
+    { role: "user", text: question },
+  ]);
+  setAiQuestion("");
+
+  try {
+    const selectedLanguage =
+      i18n.language === "kn"
+        ? "Kannada"
+        : i18n.language === "hi"
+        ? "Hindi"
+        : i18n.language === "te"
+        ? "Telugu"
+        : i18n.language === "ta"
+        ? "Tamil"
+        : i18n.language === "ml"
+        ? "Malayalam"
+        : "English";
+
+    const context = {
+      location: displayLocationName,
+      temperature: weather?.main?.temp,
+      humidity: weather?.main?.humidity,
+      weather: weather?.weather?.[0]?.description,
+      rainChance,
+      crop: cropTips.map((item) => item.crop).join(", "),
+      forecast: forecastCards
+        .map(
+          (item) =>
+            `${item.day}: ${item.outlook}, ${item.temp}, rain ${item.rain}`
+        )
+        .join(" | "),
+      advisory: alerts
+        .map((item) => `${item.title}: ${item.detail}`)
+        .join(" | "),
+    };
+
+    const response = await fetch(aiEndpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        question,
+        language: selectedLanguage,
+        context,
+      }),
+      signal: controller.signal,
+    });
+
+    const data = await response.json().catch(() => null);
+    clearTimeout(timeoutId);
+
+    if (!response.ok || !data || !data.success) {
+      const message =
+        data?.error ||
+        (response.status === 401
+          ? t("aiAssistant.errors.missingApiKey")
+          : response.status === 429
+          ? t("aiAssistant.errors.rateLimit")
+          : response.status === 504
+          ? t("aiAssistant.errors.timeout")
+          : t("aiAssistant.errors.unable"));
+
+      throw new Error(message);
+    }
+
+    setChatHistory((current) => [
+      ...current,
+      { role: "assistant", text: data.answer.trim() },
+    ]);
+  } catch (error) {
+    console.error("AI Farm Assistant error:", error);
+    const safeMessage =
+      error.name === "AbortError"
+        ? t("aiAssistant.errors.timeout")
+        : error.message || t("aiAssistant.errors.connection");
+    setAiError(safeMessage);
+  } finally {
+    clearTimeout(timeoutId);
+    setAiLoading(false);
+  }
+};
   const selectCity = (value = "Bangalore") => {
     const canonicalCity = getCanonicalCityName(value) || "Bangalore";
     setCity(canonicalCity);
@@ -394,6 +551,7 @@ detail: t("alertsItems.normal.detail"),
             className={darkMode ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm" : "rounded-full bg-white px-4 py-2 shadow-sm"}
           >
             <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
             <option value="kn">ಕನ್ನಡ</option>
             <option value="te">తెలుగు</option>
             <option value="ta">தமிழ்</option>
@@ -547,7 +705,6 @@ detail: t("alertsItems.normal.detail"),
             </div>
           </div>
         </section>
-
         <section id="tips" className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
           <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.3em] text-slate-400" : "text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"}>{t("ecoSection.label")}</p>
           <h3 className={darkMode ? "mt-1 text-2xl font-semibold text-white" : "mt-1 text-2xl font-semibold text-slate-900"}>{t("eco")}</h3>
@@ -559,6 +716,167 @@ detail: t("alertsItems.normal.detail"),
               </li>
             ))}
           </ul>
+        </section>
+
+        <section
+          id="ai-assistant"
+          className={
+            darkMode
+              ? "rounded-[2rem] border border-violet-700 bg-slate-900/80 p-6 shadow-md transition-all duration-300"
+              : "rounded-[2rem] border border-violet-200 bg-white p-6 shadow-md transition-all duration-300"
+          }
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p
+                className={
+                  darkMode
+                    ? "text-sm font-semibold uppercase tracking-[0.3em] text-violet-300"
+                    : "text-sm font-semibold uppercase tracking-[0.3em] text-violet-600"
+                }
+              >
+                {t("aiAssistant.header")}
+              </p>
+
+              <h3
+                className={
+                  darkMode
+                    ? "mt-1 text-2xl font-semibold text-white"
+                    : "mt-1 text-2xl font-semibold text-slate-900"
+                }
+              >
+                {t("aiAssistant.title")}
+              </h3>
+
+              <p
+                className={
+                  darkMode
+                    ? "mt-2 text-sm text-slate-300"
+                    : "mt-2 text-sm text-slate-600"
+                }
+              >
+                {t("aiAssistant.subtitle")}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setChatOpen((current) => !current);
+                setAiError("");
+              }}
+              className={
+                darkMode
+                  ? "rounded-full bg-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20"
+                  : "rounded-full bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20"
+              }
+            >
+              {chatOpen ? t("aiAssistant.close") : t("aiAssistant.ask")}
+            </button>
+          </div>
+
+          <div
+            className={
+              chatOpen
+                ? "mt-6 max-h-[1800px] opacity-100"
+                : "mt-6 max-h-0 overflow-hidden opacity-0"
+            }
+          >
+            <div
+              className={
+                darkMode
+                  ? "rounded-[1.75rem] border border-slate-700 bg-slate-950/90 p-6 shadow-xl"
+                  : "rounded-[1.75rem] border border-violet-100 bg-violet-50 p-6 shadow-xl"
+              }
+            >
+              <div className="flex flex-col gap-4">
+                <label className="sr-only" htmlFor="farm-ai-question">
+                  {t("aiAssistant.placeholder")}
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="farm-ai-question"
+                    type="text"
+                    value={aiQuestion}
+                    onChange={(event) => setAiQuestion(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        askFarmAI();
+                      }
+                    }}
+                    placeholder={t("aiAssistant.placeholder")}
+                    className={
+                      darkMode
+                        ? "flex-1 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-100 outline-none focus:border-violet-400"
+                        : "flex-1 rounded-2xl border border-violet-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-violet-500"
+                    }
+                  />
+<button
+  type="button"
+  onClick={startAIListening}
+  disabled={isListening || aiLoading}
+  className={
+    isListening
+      ? "rounded-2xl bg-red-600 px-5 py-3 text-sm font-semibold text-white animate-pulse"
+      : "rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+  }
+>
+  {isListening ? t("aiAssistant.listening") : t("aiAssistant.voice")}
+</button>
+                  <button
+                    type="button"
+                    onClick={askFarmAI}
+                    disabled={aiLoading || !aiQuestion.trim()}
+                    className="rounded-2xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {aiLoading ? t("aiAssistant.thinking") : t("aiAssistant.ask")}
+                  </button>
+                </div>
+
+                {aiError && (
+                  <div className="rounded-2xl bg-red-100 p-4 text-sm text-red-700">
+                    ⚠️ {aiError}
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  {chatHistory.length === 0 && !aiLoading ? (
+                    <div className={
+                      darkMode
+                        ? "rounded-2xl border border-slate-700 bg-slate-900/80 p-4 text-sm text-slate-300"
+                        : "rounded-2xl border border-violet-100 bg-violet-50 p-4 text-sm text-slate-700"
+                    }>
+                      {t("aiAssistant.startMessage")}
+                    </div>
+                  ) : null}
+
+                  {chatHistory.map((message, index) => (
+                    <div
+                      key={`${message.role}-${index}`}
+                      className={
+                        message.role === "user"
+                          ? "rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-slate-800"
+                          : "rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm text-slate-800"
+                      }
+                    >
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                        {message.role === "user" ? t("aiAssistant.roleUser") : t("aiAssistant.roleAssistant")}
+                      </p>
+                      <p className="mt-2 whitespace-pre-wrap leading-6">
+                        {message.text}
+                      </p>
+                    </div>
+                  ))}
+
+                  {aiLoading && (
+                    <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm text-slate-700">
+                      {t("aiAssistant.loadingMessage")}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 

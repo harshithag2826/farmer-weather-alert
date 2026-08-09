@@ -10,5 +10,12 @@ export default defineConfig({
       usePolling: true,
       ignored: ['**/write_translations.py'],
     },
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
 })
