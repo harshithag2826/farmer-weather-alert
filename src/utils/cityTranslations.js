@@ -233,7 +233,6 @@ const canonicalCityNames = {
   bangalore: "Bangalore",
   bengaluru: "Bangalore",
   ಬೆಂಗಳೂರು: "Bangalore",
-  ಬೆಂಗಳೂರು: "Bangalore",
   బాంగ్లూర్: "Bangalore",
   பெங்களூர்: "Bangalore",
   ബാംഗ്ലൂർ: "Bangalore",

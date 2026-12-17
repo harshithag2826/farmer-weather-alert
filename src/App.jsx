@@ -57,7 +57,7 @@ function App() {
   const [aiError, setAiError] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [isLocationListening, setIsLocationListening] = useState(false);
-  const defaultApiBaseUrl = import.meta.env.DEV ? "http://localhost:3002" : "";
+  const defaultApiBaseUrl = "";
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl;
   const aiEndpoint = `${apiBaseUrl.replace(/\/$/, "")}/api/ask-gemini`;
 
@@ -498,14 +498,14 @@ const askFarmAI = async () => {
   };
 
   return (
-    <div className={darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(132,204,22,0.16),_transparent_30%),linear-gradient(135deg,_#f8fff4_0%,_#eef7e8_50%,_#fefce8_100%)] text-slate-800"}>
+    <div className={darkMode ? "app-shell is-dark" : "app-shell"}>
       <Analytics />
-      <header className="relative z-50 mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div>
+      <header className="site-header">
+        <div className="site-brand">
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-emerald-700">{t("siteTitle")}</p>
           <h1 className={darkMode ? "text-2xl font-bold text-white sm:text-3xl" : "text-2xl font-bold text-slate-900 sm:text-3xl"}>{t("title")}</h1>
         </div>
-        <nav className="flex flex-wrap items-center gap-3 text-sm font-medium">
+        <nav className="site-nav">
           <a className={darkMode ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm" : "rounded-full bg-white/80 px-4 py-2 shadow-sm"} href="#forecast">{t("nav.forecast")}</a>
           <a className={darkMode ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm" : "rounded-full bg-white/80 px-4 py-2 shadow-sm"} href="#alerts">{t("nav.alerts")}</a>
           <a className={darkMode ? "rounded-full bg-slate-800 px-4 py-2 shadow-sm" : "rounded-full bg-white/80 px-4 py-2 shadow-sm"} href="#tips">{t("nav.eco")}</a>
@@ -572,9 +572,9 @@ const askFarmAI = async () => {
         </nav>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 sm:px-6 lg:px-8">
-        <section className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-xl shadow-slate-950/40 backdrop-blur sm:p-8 lg:p-10" : "rounded-[2rem] border border-emerald-100 bg-white/80 p-6 shadow-xl shadow-emerald-100/70 backdrop-blur sm:p-8 lg:p-10"}>
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <main className="dashboard-main">
+        <section className={darkMode ? "hero-card rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-xl shadow-slate-950/40 backdrop-blur sm:p-8 lg:p-10" : "hero-card rounded-[2rem] border border-emerald-100 bg-white/80 p-6 shadow-xl shadow-emerald-100/70 backdrop-blur sm:p-8 lg:p-10"}>
+          <div className="hero-layout">
             <div className="max-w-2xl">
               <div className="mb-4 inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
                 🌾 {t("outlook")}
@@ -583,12 +583,12 @@ const askFarmAI = async () => {
                 {t("hero.heading")}
               </h2>
               <p className={darkMode ? "mt-4 text-lg text-slate-300" : "mt-4 text-lg text-slate-600"}>{t("hero.description")}</p>
-              <div className={darkMode ? "mt-5 flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800/70 p-4 sm:flex-row sm:items-center sm:justify-between" : "mt-5 flex flex-col gap-3 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"}>
+              <div className={darkMode ? "search-panel mt-5 flex flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-800/70 p-4 sm:flex-row sm:items-center sm:justify-between" : "search-panel mt-5 flex flex-col gap-3 rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"}>
                 <div>
                   <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300" : "text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700"}>{t("summary.label")}</p>
                   <p className={darkMode ? "mt-1 text-sm text-slate-300" : "mt-1 text-sm text-slate-700"}>{t("summary.text", { city: displayLocationName, value: rainChance })}</p>
                 </div>
-                <div className="flex gap-2 flex-wrap">
+                <div className="search-controls flex gap-2 flex-wrap">
   <input
     value={getLocalizedCityName(query, i18n.language)}
     onChange={(event) => setQuery(event.target.value)}
@@ -637,12 +637,12 @@ const askFarmAI = async () => {
 </div>
               </div>
             </div>
-            <div className="rounded-3xl bg-emerald-600 p-6 text-white shadow-lg">
+            <div className="current-weather-card rounded-3xl bg-emerald-600 p-6 text-white shadow-lg">
               <p className="text-sm uppercase tracking-[0.3em] text-emerald-100">{t("weather.statusLabel")}</p>
               <p className="mt-3 text-5xl font-semibold">{loading ? t("weather.fetching") : weatherTemperature}</p>
               <p className="mt-2 text-lg">{weatherDescription}</p>
               {lastUpdated && (
-  <p className="mt-2 text-sm text-emerald-100">
+  <p className="weather-updated mt-2 text-sm text-emerald-100">
     ⏰ {t("favorites.lastUpdated")} {lastUpdated}
   </p>
 )}
@@ -650,7 +650,7 @@ const askFarmAI = async () => {
           </div>
         </section>
 
-        <section id="forecast" className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <section id="forecast" className="dashboard-grid forecast-grid">
           <div className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
             <div className="mb-4 flex items-center justify-between">
               <div>
@@ -690,7 +690,7 @@ const askFarmAI = async () => {
           </div>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+        <section className="dashboard-grid secondary-grid">
           <div id="alerts" className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
             <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.3em] text-slate-400" : "text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"}>{t("alertsSection.label")}</p>
             <h3 className={darkMode ? "text-2xl font-semibold text-white" : "text-2xl font-semibold text-slate-900"}>{t("alertsSection.title")}</h3>
@@ -722,7 +722,7 @@ const askFarmAI = async () => {
             </div>
           </div>
         </section>
-        <section id="tips" className={darkMode ? "rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
+        <section id="tips" className={darkMode ? "dashboard-card rounded-[2rem] border border-slate-700 bg-slate-900/80 p-6 shadow-md" : "dashboard-card rounded-[2rem] border border-slate-200 bg-white p-6 shadow-md"}>
           <p className={darkMode ? "text-sm font-semibold uppercase tracking-[0.3em] text-slate-400" : "text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"}>{t("ecoSection.label")}</p>
           <h3 className={darkMode ? "mt-1 text-2xl font-semibold text-white" : "mt-1 text-2xl font-semibold text-slate-900"}>{t("eco")}</h3>
           <ul className="mt-4 space-y-3">
@@ -739,8 +739,8 @@ const askFarmAI = async () => {
           id="ai-assistant"
           className={
             darkMode
-              ? "rounded-[2rem] border border-violet-700 bg-slate-900/80 p-6 shadow-md transition-all duration-300"
-              : "rounded-[2rem] border border-violet-200 bg-white p-6 shadow-md transition-all duration-300"
+              ? "dashboard-card assistant-card rounded-[2rem] border border-violet-700 bg-slate-900/80 p-6 shadow-md transition-all duration-300"
+              : "dashboard-card assistant-card rounded-[2rem] border border-violet-200 bg-white p-6 shadow-md transition-all duration-300"
           }
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -898,11 +898,11 @@ const askFarmAI = async () => {
       </main>
 
       <footer
-  className={
+  className={`site-footer ${
     darkMode
       ? "mt-10 border-t border-slate-700 bg-slate-900/80 py-8 text-center text-sm text-slate-300"
       : "mt-10 border-t border-emerald-100 bg-emerald-50/70 py-8 text-center text-sm text-slate-600"
-  }
+  }`}
 >
   <div className="mx-auto max-w-3xl px-4">
     <h3
