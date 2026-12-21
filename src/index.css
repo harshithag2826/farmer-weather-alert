@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
 :root {
-  font-family: Inter, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0f172a;
-  background-color: #f8fff4;
+  color: #0d211d;
+  background-color: #e4eeea;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,12 +14,33 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #e4eeea;
+}
+
+html.dark-theme,
+html.dark-theme body {
+  background-color: #0a1211;
+  color: #f1f5f9;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: #e4eeea;
+  color: #0d211d;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+::selection {
+  background-color: rgb(21 102 78 / 22%);
+  color: #09241c;
+}
+
+html.dark-theme ::selection {
+  background-color: rgb(46 184 138 / 32%);
+  color: #f8fafc;
 }
 
 #root {

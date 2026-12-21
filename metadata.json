@@ -1,0 +1,8 @@
+{
+  "name": "Farmer Weather Alert",
+  "description": "Multilingual weather alerts, forecasts, crop recommendations, eco-farming tips, and an AI agricultural assistant for farmers.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
